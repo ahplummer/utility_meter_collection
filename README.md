@@ -1,8 +1,8 @@
-# Water Meter Monitor
+# Utility Meter Monitor
 
-Captures smart water meter readings over radio using an RTL-SDR dongle and stores them in InfluxDB.
+Captures smart utility meter readings (water, gas, and electric) over radio using an RTL-SDR dongle and stores them in InfluxDB.
 
-Uses [rtlamr](https://github.com/bemasher/rtlamr) to decode ERT transmissions (SCM+ protocol) commonly used by US water and gas meters.
+Uses [rtlamr](https://github.com/bemasher/rtlamr) to decode ERT transmissions (SCM and SCM+ protocols) commonly used by US utility meters.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ A tmux session runs two panes:
 
    ```sh
    git clone <repo-url>
-   cd watermeter
+   cd utilitymeter
    ```
 
 3. **Create your `.env` file:**
@@ -53,12 +53,13 @@ A tmux session runs two panes:
    | `INFLUX_TOKEN` | InfluxDB API token with write access to your bucket |
    | `INFLUX_ORG` | InfluxDB organization name |
    | `INFLUX_BUCKET` | InfluxDB bucket name (default: `water_meter`) |
-   | `METER_ID` | Your water meter's ERT endpoint ID |
+   | `WATER_METER_ID` | Your water meter's ERT endpoint ID |
+   | `GAS_METER_ID` | Your gas meter's ERT endpoint ID |
    | `RTL_TCP_PORT` | Host port for the rtl_tcp server (default: `1235`) |
 
-5. **Find your meter ID** (if you don't know it yet):
+5. **Find your meter IDs** (if you don't know them yet):
 
-   You can temporarily run rtlamr without a filter to see all nearby meters. Look for a meter ID that updates consistently — that's likely yours. Set `METER_ID` in `.env` once identified.
+   You can temporarily run rtlamr without a filter to see all nearby meters. Look for meter IDs that update consistently — those are likely yours. Set `WATER_METER_ID` and/or `GAS_METER_ID` in `.env` once identified.
 
 6. **Plug in your RTL-SDR dongle** and start the monitor:
 
@@ -72,16 +73,17 @@ A tmux session runs two panes:
 
 Readings are stored as:
 
-- **Measurement:** `water_meter`
-- **Field:** `consumption_gallons` (cumulative meter reading)
+- **Measurement:** `utility_meter`
+- **Tags:** `meter_id`, `utility_type` (water, gas, or electric), `endpoint_type`, `msg_type`, `protocol_id`
+- **Fields:** `consumption` (cumulative meter reading), `tamper` (tamper flag)
 
-You can query and visualize this data using InfluxDB's built-in dashboards, Grafana, or any InfluxDB-compatible tool.
+The `utility_type` tag is automatically determined from the meter's endpoint type. You can query and visualize this data using InfluxDB's built-in dashboards, Grafana, or any InfluxDB-compatible tool.
 
 ## Troubleshooting
 
 - **No output in the right pane** — Make sure the RTL-SDR dongle is plugged in and recognized by the host.
 - **`rtlamr` connection errors** — The right pane starts 2 seconds after `rtl_tcp`. If it still fails to connect, check that `RTL_TCP_PORT` matches in both panes (default: `1235`).
-- **Wrong or no meter data** — Verify your `METER_ID` is correct. If you're unsure of the message type, your meter may use a protocol other than `scm+`.
+- **Wrong or no meter data** — Verify your `WATER_METER_ID` and/or `GAS_METER_ID` are correct. If you're unsure of the message type, your meter may use a protocol other than `scm` or `scm+`.
 
 ## License
 

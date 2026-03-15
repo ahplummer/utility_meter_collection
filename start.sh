@@ -1,5 +1,5 @@
 #!/bin/bash
-# Starts water meter monitoring in a tmux session with two panes:
+# Starts utility meter monitoring in a tmux session with two panes:
 #   Left:  rtl_tcp (RTL-SDR server)
 #   Right: rtlamr → ingest.py (decoder + InfluxDB writer)
 
